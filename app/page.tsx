@@ -14,6 +14,7 @@ interface Finca {
   animales_activos: number;
   alertas_activas: number;
   ultima_actividad: string | null;
+  es_demo?: boolean;
 }
 
 interface Piloto {
@@ -113,15 +114,17 @@ export default function DashboardPage() {
     );
   }
 
-  const totalAnimales = fincas.reduce((acc, f) => acc + f.animales_activos, 0);
-  const totalAlertas = fincas.reduce((acc, f) => acc + f.alertas_activas, 0);
-  const fincasEnSilencio = fincas.filter((f) => {
+  // MI-39: la finca demo no cuenta en las métricas.
+  const reales = fincas.filter((f) => !f.es_demo);
+  const totalAnimales = reales.reduce((acc, f) => acc + f.animales_activos, 0);
+  const totalAlertas = reales.reduce((acc, f) => acc + f.alertas_activas, 0);
+  const fincasEnSilencio = reales.filter((f) => {
     const dias = diasDesde(f.ultima_actividad);
     return dias === null || dias > 7;
   });
 
   const kpis = [
-    { label: "Fincas activas", value: fincas.length },
+    { label: "Fincas activas", value: reales.length },
     { label: "Animales registrados", value: totalAnimales },
     { label: "Alertas activas", value: totalAlertas },
     { label: "Postulaciones sin convertir", value: pilotos.filter((p) => !p.convertido).length },
