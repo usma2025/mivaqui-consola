@@ -22,6 +22,11 @@ export const TABLES = {
   auditoria: process.env.ADMIN_AUDIT_TABLE_NAME || "mivaqui-admin-audit",
 } as const;
 
+// MI-39: finca demo (datos inventados para mostrar MiVaqui). Se lista como
+// cualquier finca, pero no cuenta en las métricas del resumen ni en las
+// alertas y la actividad globales.
+export const FINCA_DEMO_ID = "FINCA_DEMO";
+
 export const COGNITO_USER_POOL_ID = process.env.COGNITO_USER_POOL_ID || "";
 
 // Número público de WhatsApp del bot (sin el prefijo "whatsapp:") -- mismo

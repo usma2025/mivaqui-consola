@@ -1,6 +1,6 @@
 import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb } from "@/lib/aws-clients";
-import { TABLES } from "@/lib/tables";
+import { FINCA_DEMO_ID, TABLES } from "@/lib/tables";
 import type { PuntoTrend } from "@/lib/fincas-aggregates";
 
 // Igual que listarEventosPorDia pero a través de TODAS las fincas -- no hay
@@ -24,6 +24,9 @@ export async function eventosPorDiaGlobal(dias = 30): Promise<PuntoTrend[]> {
       new ScanCommand({
         TableName: TABLES.eventos,
         ProjectionExpression: "fecha_creacion",
+        // MI-39: sin la finca demo.
+        FilterExpression: "finca_id <> :demo",
+        ExpressionAttributeValues: { ":demo": FINCA_DEMO_ID },
         ExclusiveStartKey: lastKey,
       })
     );

@@ -7,11 +7,13 @@ import { listarAlertas } from "@/lib/fincas-aggregates";
 interface FincaItem {
   finca_id: string;
   nombre_finca?: string;
+  es_demo?: boolean;
 }
 
 export async function GET() {
-  const scan = await ddb.send(new ScanCommand({ TableName: TABLES.fincas, ProjectionExpression: "finca_id, nombre_finca" }));
-  const fincas = (scan.Items ?? []) as FincaItem[];
+  const scan = await ddb.send(new ScanCommand({ TableName: TABLES.fincas, ProjectionExpression: "finca_id, nombre_finca, es_demo" }));
+  // MI-39: las alertas de la finca demo no van en la lista global.
+  const fincas = ((scan.Items ?? []) as FincaItem[]).filter((f) => !f.es_demo);
 
   const porFinca = await Promise.all(
     fincas.map(async (f) => {
